@@ -1,0 +1,10 @@
+services:
+  open-home-hub-demo:
+    build: .
+    container_name: open-home-hub-demo
+    restart: unless-stopped
+    environment:
+      - DEMO_MODE=1
+      - PORT=5281
+    ports:
+      - "0.0.0.0:5281:5281"

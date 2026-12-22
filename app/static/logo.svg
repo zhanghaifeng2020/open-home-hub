@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="16" y1="8" x2="112" y2="124" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#272522"/>
+      <stop offset="1" stop-color="#151412"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="64" cy="70" r="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e8773f" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#e8773f" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- Squircle architectural tile -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bg)"/>
+  <rect x="5" y="5" width="118" height="118" rx="27" stroke="#f1eee8" stroke-opacity="0.14" stroke-width="2"/>
+  <circle cx="64" cy="70" r="38" fill="url(#glow)"/>
+
+  <!-- Subtle wireless control waves above roof -->
+  <path d="M51 27a18 18 0 0 1 26 0" stroke="#e8773f" stroke-width="3" stroke-linecap="round" stroke-opacity="0.9"/>
+  <path d="M43 19a29 29 0 0 1 42 0" stroke="#e8773f" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.45"/>
+
+  <!-- Architectural villa roof & 3-story structure -->
+  <path d="M24 58 L64 31 L104 58" stroke="#f5f2eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M35 52 V96 H93 V52" stroke="#f5f2eb" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Floor slab lines (3F / 2F / 1F) -->
+  <line x1="37" y1="68" x2="91" y2="68" stroke="#f5f2eb" stroke-opacity="0.35" stroke-width="2.4"/>
+  <line x1="37" y1="82" x2="91" y2="82" stroke="#f5f2eb" stroke-opacity="0.35" stroke-width="2.4"/>
+
+  <!-- Central control core node -->
+  <circle cx="64" cy="68" r="9.5" fill="#1b1a18" stroke="#e8773f" stroke-width="3.6"/>
+  <circle cx="64" cy="68" r="3.6" fill="#e8773f"/>
+
+  <!-- Warm window indicators -->
+  <rect x="44" y="56" width="8" height="6" rx="1.5" fill="#f5f2eb" fill-opacity="0.72"/>
+  <rect x="76" y="56" width="8" height="6" rx="1.5" fill="#f5f2eb" fill-opacity="0.72"/>
+  <rect x="44" y="72" width="8" height="6" rx="1.5" fill="#f5f2eb" fill-opacity="0.48"/>
+  <rect x="76" y="72" width="8" height="6" rx="1.5" fill="#e8773f" fill-opacity="0.88"/>
+  <rect x="58" y="85" width="12" height="11" rx="2" fill="#f5f2eb" fill-opacity="0.82"/>
+
+  <!-- Ground baseline (Braun orange accent) -->
+  <line x1="22" y1="98" x2="106" y2="98" stroke="#e8773f" stroke-width="4.2" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,9 @@
+.git
+.venv
+__pycache__
+*.pyc
+app/data/*
+!app/data/.gitkeep
+ha-config
+*.db
+*.sqlite

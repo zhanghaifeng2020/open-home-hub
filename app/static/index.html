@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="全屋中控" />
+  <meta name="theme-color" content="#f1eee8" id="metaThemeColor" />
+  <title>全屋智能中控 · 温湿度历史与开关面板</title>
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png" />
+  <link rel="manifest" href="/static/manifest.json" />
+  <meta property="og:title" content="全屋智能中控" />
+  <meta property="og:image" content="/static/icon-512.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=14" />
+  <script>
+    (function () {
+      var t = localStorage.getItem("hub-theme");
+      if (!t) t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "paper";
+      document.documentElement.setAttribute("data-theme", t);
+      var m = document.getElementById("metaThemeColor");
+      if (m) m.content = t === "night" ? "#121211" : "#f1eee8";
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div class="shell">
+    <!-- ───────────── Side rail ───────────── -->
+    <aside class="rail">
+      <div class="rail-brand">
+        <img class="brand-logo" src="/static/logo.svg" alt="全屋中控" />
+        <div>
+          <div class="brand-name" id="brandName">全屋中控</div>
+          <div class="brand-sub" id="brandSub">Open Home Hub</div>
+        </div>
+      </div>
+
+      <nav class="rail-nav" id="navTabs">
+        <button class="tab active" data-tab="overview"><span class="tab-idx">01</span><span class="tab-label">总览</span></button>
+        <button class="tab" data-tab="cameras"><span class="tab-idx">02</span><span class="tab-label">监控</span></button>
+        <button class="tab" data-tab="history"><span class="tab-idx">03</span><span class="tab-label">温湿度档案</span></button>
+        <button class="tab" data-tab="network"><span class="tab-idx">04</span><span class="tab-label">全屋网络</span></button>
+        <button class="tab" data-tab="diagnostics"><span class="tab-idx">05</span><span class="tab-label">信号体检</span></button>
+      </nav>
+
+      <div class="rail-foot">
+        <div class="sync-line">
+          <span class="pulse"></span>
+          <span id="syncMeta">正在连接数据服务…</span>
+        </div>
+        <div class="rail-actions">
+          <button class="btn btn-quiet" id="btnRefresh" title="立即从设备刷新">刷新</button>
+          <button class="btn btn-quiet" id="btnTheme" title="切换日间 / 夜间">夜间</button>
+          <a class="btn btn-quiet" href="/setup" title="设备接入向导">向导</a>
+          <a class="btn btn-quiet" id="btnLogout" href="/logout" title="退出登录">退出</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ───────────── Stage ───────────── -->
+    <main class="stage">
+      <section id="demoBanner" class="banner hidden" style="background:#f7ebe5;border-color:#e5c4b5">
+        <div>
+          <strong>Open Home Hub · 全屋智能中控（在线演示样板间）</strong>
+          <p>当前版本已支持 <b>4 大硬件模块</b>：<b>米家温湿度计/插座</b> · <b>美的电暖器</b> · <b>华为 FTTR 光猫路由</b> · <b>海康威视摄像头</b>。家里有其中任意几块即可照着装，零 Docker、零 Home Assistant，数据完全留在自己家。</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <a class="btn btn-primary" href="https://github.com/zhanghaifeng2020/open-home-hub" target="_blank" rel="noopener">GitHub 免费下载</a>
+          <button class="btn" type="button" onclick="document.getElementById('demoInstallModal').classList.remove('hidden')">一键安装命令</button>
+          <a class="btn btn-ghost" href="/setup">预览配置向导</a>
+        </div>
+      </section>
+
+      <div id="demoInstallModal" class="hidden" onclick="if(event.target===this)this.classList.add('hidden')" style="position:fixed;inset:0;z-index:200;background:rgba(27,26,23,.48);display:flex;align-items:center;justify-content:center;padding:20px">
+        <div style="width:100%;max-width:560px;background:#fff;color:#1b1a17;border-radius:18px;padding:26px;box-shadow:0 24px 64px rgba(0,0,0,.22)">
+          <p style="margin:0 0 4px;font-size:11px;font-weight:700;letter-spacing:.08em;color:#b85d3b;text-transform:uppercase">ONE-COMMAND INSTALL</p>
+          <h2 style="margin:0 0 8px;font-size:20px">在自己家电脑一键安装 Open Home Hub</h2>
+          <p style="margin:0 0 12px;font-size:13px;color:#6f6a60">不需要 Docker、不需要 Home Assistant、不需要配置数据库。打开家里的 Mac 或 Linux 终端，粘贴运行即可自动启动并弹出配置向导：</p>
+          <pre id="demoInstallCmd" style="background:#1c1b18;color:#f5f2eb;padding:14px 16px;border-radius:12px;font-size:13px;overflow-x:auto;margin:0 0 12px;line-height:1.6">git clone https://github.com/zhanghaifeng2020/open-home-hub.git
+cd open-home-hub
+./install.sh</pre>
+          <p style="margin:0 0 14px;font-size:12.5px;color:#6f6a60">Windows 用户打开 PowerShell 运行 <code>.\install.ps1</code>。目前支持：<b>米家温湿度计/插座、美的电暖器、华为光猫/FTTR 路由、海康威视摄像头</b>（有哪块接哪块，没有的点跳过）。</p>
+          <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap">
+            <a class="btn" href="https://github.com/zhanghaifeng2020/open-home-hub" target="_blank" rel="noopener">打开 GitHub 仓库</a>
+            <button class="btn" type="button" onclick="navigator.clipboard?.writeText(document.getElementById('demoInstallCmd').textContent.trim()).then(()=>alert('安装命令已复制到剪贴板！'))">复制命令</button>
+            <button class="btn btn-primary" type="button" onclick="document.getElementById('demoInstallModal').classList.add('hidden')">关闭</button>
+          </div>
+        </div>
+      </div>
+
+      <section id="setupBanner" class="banner hidden">
+        <div>
+          <strong>尚未接入任何设备模块</strong>
+          <p>打开接入向导，按提示填入你家的路由器、米家、美的或摄像头密码，测试通过即可使用。</p>
+        </div>
+        <a class="btn btn-primary" href="/setup">打开接入向导</a>
+      </section>
+
+      <!-- ═════════ 01 OVERVIEW ═════════ -->
+      <section id="tab-overview" class="tab-panel active">
+        <header class="hero">
+          <div class="hero-top">
+            <div class="hero-text">
+              <p class="eyebrow" id="heroDate">—</p>
+              <h1 class="hero-title"><span id="heroGreeting">你好</span><span class="hero-dot">。</span></h1>
+            </div>
+            <div class="hero-clock" id="heroClock">--:--</div>
+          </div>
+          <p class="hero-sub" id="heroSummary">正在读取全屋状态…</p>
+        </header>
+
+        <section class="kpi-line" id="kpiGrid">
+          <div class="kpi">
+            <span class="kpi-label">温湿度点位</span>
+            <strong class="kpi-value" id="kpiSensors">--</strong>
+            <span class="kpi-sub" id="kpiSensorsSub">等待同步</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">离线 / 信号异常</span>
+            <strong class="kpi-value" id="kpiOffline">--</strong>
+            <span class="kpi-sub" id="kpiOfflineSub">—</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">开关插座</span>
+            <strong class="kpi-value" id="kpiSwitches">--</strong>
+            <span class="kpi-sub" id="kpiSwitchesSub">—</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">永久历史库</span>
+            <strong class="kpi-value" id="kpiRecords">--</strong>
+            <span class="kpi-sub" id="kpiRecordsSub">本地永久留存</span>
+          </div>
+        </section>
+
+        <div class="overview-grid">
+          <!-- House cross-section -->
+          <div class="col-house">
+            <div class="sec-head">
+              <div>
+                <h2>各楼层此刻</h2>
+                <p>剖面视图 · 每 30 秒采集，曲线为近 24 小时温度</p>
+              </div>
+              <button class="btn btn-ghost" onclick="switchTab('history')">查看档案</button>
+            </div>
+            <div id="climateFloorsContainer" class="house">
+              <div class="empty-state">连接小米账号后，各楼层温湿度计会自动出现在这里</div>
+            </div>
+            <div id="offlineSensors" class="offline-list hidden"></div>
+          </div>
+
+          <!-- Camera + switches -->
+          <div class="col-side">
+            <div class="sec-head">
+              <div>
+                <h2 id="overviewCamTitle">实时监控</h2>
+                <p id="overviewCamSub">局域网直连 · 每 5 秒刷新</p>
+              </div>
+              <button class="btn btn-ghost" onclick="switchTab('cameras')">实时视频</button>
+            </div>
+            <div class="viewer viewer-sm" id="overviewCamBlock" onclick="switchTab('cameras')">
+              <img id="overviewCamImg" alt="实时监控画面" />
+              <div class="vf" aria-hidden="true">
+                <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+                <span class="vf-tag tr"><b class="rec"></b>LIVE</span>
+              </div>
+              <div class="viewer-hover">进入连续实时视频 →</div>
+            </div>
+
+            <div class="sec-head sec-head-tight">
+              <div>
+                <h2>电暖器</h2>
+                <p id="heaterSub">美的 · 局域网直连，不经云端</p>
+              </div>
+            </div>
+            <div class="ht-default-bar" id="heaterDefaultBar"></div>
+            <div class="heater-list" id="heaterList">
+              <div class="empty-state">正在读取电暖器…</div>
+            </div>
+
+            <div class="sec-head sec-head-tight">
+              <div>
+                <h2>开关与插座</h2>
+                <p>轻点即开关 · 开启后可设定时关闭</p>
+              </div>
+              <div class="sw-total-meta" id="switchPowerMeta"></div>
+            </div>
+            <div class="ht-default-bar" id="switchDefaultBar"></div>
+            <div class="floor-pills" id="switchFloorFilter"></div>
+            <div class="switch-grid" id="switchGrid">
+              <div class="empty-state">连接小米账号后，所有开关和插座会自动出现在这里</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═════════ 02 CAMERAS ═════════ -->
+      <section id="tab-cameras" class="tab-panel">
+        <header class="page-head">
+          <p class="eyebrow">02 · Surveillance</p>
+          <h1 class="page-title">实时监控</h1>
+          <p class="page-sub" id="camMetaDesc">海康威视 ISAPI / RTSP · 1920×1080 · 局域网直连，无需浏览器插件</p>
+        </header>
+
+        <div class="viewer viewer-lg" id="liveCamContainer">
+          <img id="liveCamStream" alt="实时视频流" />
+          <div class="vf" aria-hidden="true">
+            <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+            <span class="vf-tag tr"><b class="rec"></b>LIVE · 1920 × 1080</span>
+            <span class="vf-tag bl mono">RTSP → WEB · 局域网直连</span>
+          </div>
+        </div>
+        <div class="viewer-actions">
+          <a class="btn btn-ghost" href="/api/cameras/cam1/snapshot" download="home-camera01-1080p.jpg">抓拍 1080P 原图</a>
+          <button class="btn btn-primary" id="btnFullscreenCam">全屏观看</button>
+          <a class="btn btn-ghost" href="/setup#card-camera">修改摄像头配置</a>
+        </div>
+      </section>
+
+      <!-- ═════════ 03 HISTORY ═════════ -->
+      <section id="tab-history" class="tab-panel">
+        <header class="page-head">
+          <p class="eyebrow">03 · Climate Archive</p>
+          <h1 class="page-title">温湿度档案</h1>
+          <p class="page-sub">实时采集与温湿度计机内闪存合并，构成一份不会丢失的全屋气候记录</p>
+        </header>
+
+        <div class="card" id="bleHistorySyncBlock">
+          <div class="sec-head">
+            <div>
+              <h2>机内闪存导入</h2>
+              <p id="bleSyncSubtext">温湿度计自带约 200 天离线闪存，靠近一楼电脑即可自动感应并完整导入</p>
+            </div>
+            <div class="controls-row">
+              <span id="bleRadarBadge" class="badge badge-ok">自动感应运行中</span>
+              <button class="btn btn-ghost" id="btnBleSyncNow">立即扫描</button>
+            </div>
+          </div>
+          <div id="bleProgressWrap" class="meter meter-accent hidden">
+            <div class="meter-labels">
+              <span id="bleProgressTitle">正在通过蓝牙读取机内历史…</span>
+              <span id="bleProgressPct" class="mono">0%</span>
+            </div>
+            <div class="meter-track"><div id="bleProgressBar" class="meter-fill"></div></div>
+          </div>
+          <div class="archive-grid" id="bleSyncSensorsGrid"></div>
+        </div>
+
+        <div class="card">
+          <div class="sec-head">
+            <div>
+              <h2>曲线</h2>
+              <p>今日与昨日同轴对比 · 跨楼层对比 · 全周期缩放回溯</p>
+            </div>
+            <div class="controls-row">
+              <input type="date" id="compareDateInput" class="input" />
+              <a class="btn btn-ghost" href="/api/export.csv?days=365" download>导出 CSV</a>
+            </div>
+          </div>
+          <div class="chart-toolbar">
+            <div class="segmented" id="metricToggle">
+              <button class="seg active" data-metric="temperature">温度</button>
+              <button class="seg" data-metric="humidity">湿度</button>
+            </div>
+            <div class="segmented" id="modeToggle">
+              <button class="seg active" data-mode="compare">今日 / 昨日</button>
+              <button class="seg" data-mode="24h">24 小时</button>
+              <button class="seg" data-mode="7d">7 天</button>
+              <button class="seg" data-mode="30d">30 天</button>
+              <button class="seg" data-mode="90d">90 天</button>
+              <button class="seg" data-mode="210d">全部</button>
+            </div>
+            <div class="floor-pills" id="historyFloorFilter"></div>
+          </div>
+          <div id="historyChart" class="chart-box"></div>
+        </div>
+
+        <div class="card">
+          <div class="sec-head">
+            <div>
+              <h2 id="dailySummaryHeading">每日汇总</h2>
+              <p>每天各点位的最低、平均与最高值</p>
+            </div>
+          </div>
+          <div class="table-wrap tall">
+            <table class="data-table" id="dailySummaryTable">
+              <thead>
+                <tr><th>日期</th><th>楼层</th><th>点位</th><th class="num">最低</th><th class="num">平均</th><th class="num">最高</th><th class="num">采样</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═════════ 04 NETWORK ═════════ -->
+      <section id="tab-network" class="tab-panel">
+        <header class="page-head with-action">
+          <div>
+            <p class="eyebrow">04 · Network</p>
+            <h1 class="page-title">全屋网络</h1>
+            <p class="page-sub">自动识别主路由 / 华为 FTTR 组网节点与全屋在线终端</p>
+          </div>
+          <button class="btn btn-primary" id="btnRefreshNet">重新测速</button>
+        </header>
+
+        <section class="kpi-line" id="netKpiGrid">
+          <div class="kpi">
+            <span class="kpi-label">互联网</span>
+            <strong class="kpi-value" id="netInternetMs">--</strong>
+            <span class="kpi-sub" id="netInternetSub">正在检测…</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">主路由 / 光猫</span>
+            <strong class="kpi-value" id="netMasterMs">--</strong>
+            <span class="kpi-sub mono" id="netMasterSub">--</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">宽带网关</span>
+            <strong class="kpi-value" id="netGatewayMs">--</strong>
+            <span class="kpi-sub mono" id="netGatewaySub">--</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">网络架构</span>
+            <strong class="kpi-value kpi-text" id="netModeText">--</strong>
+            <span class="kpi-sub" id="netLocalIpSub">本机 --</span>
+          </div>
+        </section>
+
+        <div class="card">
+          <div class="sec-head">
+            <div>
+              <h2>路由剖面</h2>
+              <p>按节点展示自动发现的主路由与 FTTR 从光猫，实时显示每台承载的终端与信号强弱（≤ -70 dBm 标红提醒）</p>
+            </div>
+            <div class="topo-legend">
+              <span class="topo-leg-item"><i class="cli-cat-dot cat-personal"></i>手机 / 电脑</span>
+              <span class="topo-leg-item"><i class="cli-cat-dot cat-smart_home"></i>智能家居 / 监控</span>
+            </div>
+          </div>
+          <div class="topology" id="routerNodesGrid"></div>
+        </div>
+
+        <div class="card">
+          <div class="sec-head">
+            <div>
+              <h2>全屋实时在线终端</h2>
+              <p id="netClientsSub">正在同步家庭网络中的所有在线手机、电脑与智能设备…</p>
+            </div>
+            <div class="sw-total-meta" id="netSpeedMeta"></div>
+          </div>
+          <div class="floor-pills" id="netClientFilter"></div>
+          <div class="table-wrap">
+            <table class="data-table" id="lanClientsTable">
+              <thead>
+                <tr>
+                  <th>设备名称</th>
+                  <th>分类与接入</th>
+                  <th class="num">实时网速</th>
+                  <th class="num">在线时长</th>
+                  <th>IP / MAC</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═════════ 05 DIAGNOSTICS ═════════ -->
+      <section id="tab-diagnostics" class="tab-panel">
+        <header class="page-head with-action">
+          <div>
+            <p class="eyebrow">05 · Diagnostics</p>
+            <h1 class="page-title">信号体检</h1>
+            <p class="page-sub">识别具备蓝牙网关能力的设备，定位离线或信号薄弱的楼层</p>
+          </div>
+          <button class="btn btn-primary" id="btnRunDiag">重新体检</button>
+        </header>
+
+        <div class="card">
+          <div class="sec-head"><div><h2>建议</h2><p>按楼层给出的摆放与排查建议</p></div></div>
+          <ol id="diagRecommendations" class="recs-list"></ol>
+        </div>
+
+        <div class="card">
+          <div class="sec-head"><div><h2>蓝牙网关</h2><p>把它们均匀分布在各楼层，即可稳定接收蓝牙温湿度计</p></div></div>
+          <div class="table-wrap">
+            <table class="data-table" id="gatewayTable">
+              <thead><tr><th>设备</th><th>楼层</th><th>型号</th><th>状态</th><th>能力说明</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec-head"><div><h2>全部小米设备</h2><p>可直接调整楼层归属与自定义名称</p></div></div>
+          <div class="table-wrap">
+            <table class="data-table" id="allDevicesTable">
+              <thead><tr><th>设备</th><th>类型</th><th>楼层</th><th>原房间</th><th>型号</th><th>信号 / 状态</th><th></th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═════════ 06 SETTINGS ═════════ -->
+      <section id="tab-settings" class="tab-panel">
+        <header class="page-head">
+          <p class="eyebrow">06 · Connection</p>
+          <h1 class="page-title">连接配置</h1>
+          <p class="page-sub">通过本地 Home Assistant 与小米官方 Xiaomi Home 插件连接全屋设备，历史数据永久保存在本机 SQLite</p>
+        </header>
+        <div class="card settings-card">
+          <form id="configForm" class="form-stack">
+            <label>
+              <span>Home Assistant 地址</span>
+              <input type="text" id="haUrlInput" class="input" value="http://127.0.0.1:8123" required />
+            </label>
+            <label>
+              <span>长期访问令牌（Long-Lived Access Token）</span>
+              <input type="password" id="haTokenInput" class="input" placeholder="Home Assistant 左下角头像 → 安全性 → 长期访问令牌" required />
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">保存并立即同步</button>
+              <span id="configMsg" class="muted"></span>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <footer class="stage-foot">
+        <span>Open Home Hub · 本地优先 · 数据不出家门</span>
+        <span class="mono" id="footHost">localhost</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Edit Device Modal -->
+  <div id="editModal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closeEditModal()"></div>
+    <div class="modal-box">
+      <p class="eyebrow">编辑设备</p>
+      <h3>名称与楼层</h3>
+      <form id="editDeviceForm" class="form-stack">
+        <input type="hidden" id="editDeviceId" />
+        <label>
+          <span>自定义名称</span>
+          <input type="text" id="editDeviceName" class="input" placeholder="如：一楼客厅落地灯" required />
+        </label>
+        <label>
+          <span>所属楼层</span>
+          <select id="editDeviceFloor" class="input">
+            <option value="三楼">三楼</option>
+            <option value="二楼">二楼</option>
+            <option value="一楼">一楼</option>
+            <option value="地下室">地下室</option>
+            <option value="四楼">四楼</option>
+            <option value="未分组">未分组</option>
+          </select>
+        </label>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" onclick="closeEditModal()">取消</button>
+          <button type="submit" class="btn btn-primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Mobile Bottom Tab Bar -->
+  <nav class="mobile-dock" id="mobileDock" aria-label="主导航">
+    <button class="dock-btn active" data-tab="overview">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-6h5v6"/></svg>
+      <span>总览</span>
+    </button>
+    <button class="dock-btn" data-tab="cameras">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="14" height="12" rx="2.5"/><path d="m17 10 4-2.5v9L17 14"/></svg>
+      <span>监控</span>
+    </button>
+    <button class="dock-btn" data-tab="history">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 3 5-7 4 4"/><path d="M3 20h18"/></svg>
+      <span>档案</span>
+    </button>
+    <button class="dock-btn" data-tab="network">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg>
+      <span>网络</span>
+    </button>
+    <button class="dock-btn" data-tab="diagnostics">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-6 4.5 12 2.5-6H21"/></svg>
+      <span>体检</span>
+    </button>
+  </nav>
+
+  <script src="/static/app.js?v=20"></script>
+</body>
+</html>

@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>全屋智能中控 · 快速接入向导</title>
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg" />
+  <style>
+    :root {
+      --bg: #f3efe8;
+      --paper: #fcfaf6;
+      --card: #ffffff;
+      --ink: #1b1a17;
+      --muted: #6f6a60;
+      --line: #e4ddd0;
+      --accent: #b85d3b;
+      --accent-soft: #f7ebe5;
+      --ok: #216e4e;
+      --ok-bg: #eaf6f0;
+      --err: #b42318;
+      --err-bg: #fef2f2;
+      --warn: #9a5b13;
+      --warn-bg: #fef7ec;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+      line-height: 1.55;
+      padding-bottom: 108px;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 28px 20px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      flex-wrap: wrap; margin-bottom: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 42px; height: 42px; }
+    .brand h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+    .top-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 600;
+      border: 1px solid var(--line); background: var(--card); color: var(--ink);
+      cursor: pointer; text-decoration: none; transition: all .15s ease;
+    }
+    .btn:hover { border-color: #c8bfb0; background: #faf7f2; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .btn-primary:hover { background: #312f2a; border-color: #312f2a; }
+    .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-accent:hover { background: #9e4d2f; border-color: #9e4d2f; }
+    .btn-ghost { background: transparent; color: var(--muted); }
+
+    .hero-note {
+      background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 18px 20px; margin-bottom: 20px; font-size: 14px; color: var(--muted);
+    }
+    .hero-note strong { color: var(--ink); }
+
+    /* Status rail */
+    .rail {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 760px) { .rail { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .pill {
+      background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+      padding: 10px 12px; text-decoration: none; color: inherit;
+      display: flex; flex-direction: column; gap: 4px; transition: border-color .15s;
+    }
+    .pill:hover { border-color: var(--accent); }
+    .pill-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); font-family: ui-monospace, monospace; }
+    .pill-title { font-size: 14px; font-weight: 600; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #c9c2b5; display: inline-block; }
+    .pill.ok { border-color: #9fd5bc; background: var(--ok-bg); }
+    .pill.ok .dot { background: var(--ok); }
+    .pill.err { border-color: #f4b7b2; background: var(--err-bg); }
+    .pill.err .dot { background: var(--err); }
+    .pill.skipped { opacity: 0.65; }
+
+    /* Module cards */
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 24px; margin-bottom: 18px; box-shadow: 0 4px 18px rgba(27,26,23,0.03);
+    }
+    .card-head {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+      margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0 0 4px; }
+    .card h2 { margin: 0; font-size: 19px; font-weight: 700; }
+    .card-desc { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .badge {
+      font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      background: #f0ece4; color: var(--muted); white-space: nowrap;
+    }
+    .badge.ok { background: var(--ok-bg); color: var(--ok); }
+    .badge.err { background: var(--err-bg); color: var(--err); }
+    .badge.testing { background: var(--warn-bg); color: var(--warn); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 680px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .field small { font-size: 12px; color: var(--muted); }
+    .input {
+      width: 100%; padding: 10px 12px; font-size: 14px; border: 1px solid var(--line);
+      border-radius: 10px; background: #faf8f4; color: var(--ink); outline: none;
+    }
+    .input:focus { border-color: var(--accent); background: #fff; }
+
+    .floor-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      padding: 6px 12px; border-radius: 999px; font-size: 13px; cursor: pointer;
+      border: 1px solid var(--line); background: #faf8f4; color: var(--muted); user-select: none;
+    }
+    .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .card-actions {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--line); flex-wrap: wrap;
+    }
+    .card-actions-left { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+    .result-box {
+      margin-top: 14px; padding: 12px 14px; border-radius: 12px; font-size: 13px; display: none;
+    }
+    .result-box.show { display: block; }
+    .result-box.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid #b8e3cf; }
+    .result-box.err { background: var(--err-bg); color: var(--err); border: 1px solid #f7c5c0; }
+    .result-box.testing { background: var(--warn-bg); color: var(--warn); border: 1px solid #f2d9b6; }
+    .result-list { margin: 8px 0 0; padding-left: 18px; color: var(--ink); }
+    .result-list li { margin: 3px 0; }
+
+    .cam-preview {
+      margin-top: 12px; max-width: 420px; width: 100%; border-radius: 10px;
+      border: 1px solid var(--line); display: block;
+    }
+
+    /* Sticky bottom launch bar */
+    .launch-bar {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: rgba(252, 250, 246, 0.94); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line); padding: 14px 20px; z-index: 40;
+    }
+    .launch-inner {
+      max-width: 960px; margin: 0 auto; display: flex; align-items: center;
+      justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .launch-summary { font-size: 14px; color: var(--muted); }
+    .launch-summary strong { color: var(--ink); }
+
+    /* Modal */
+    .modal {
+      position: fixed; inset: 0; background: rgba(27,26,23,0.48);
+      display: none; place-items: center; padding: 20px; z-index: 100;
+    }
+    .modal.show { display: grid; }
+    .modal-box {
+      background: var(--card); border-radius: 18px; max-width: 580px; width: 100%;
+      padding: 26px; border: 1px solid var(--line);
+    }
+    .code-box {
+      background: #1c1b18; color: #f5f2eb; padding: 14px 16px; border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px;
+      overflow-x: auto; margin: 12px 0; line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <img src="/static/logo.svg" alt="logo" />
+        <div>
+          <h1>全屋智能中控 · 接入向导</h1>
+          <p>按模块填入你家的地址与账号密码，逐项测试通过即刻运转</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <a class="btn" href="/demo">先看样板间效果</a>
+        <button class="btn" type="button" onclick="openInstallModal()">一键安装说明</button>
+      </div>
+    </header>
+
+    <div class="hero-note">
+      <strong>零依赖 · 开箱即用：</strong>不需要装 Docker、不需要装 Home Assistant、也不需要装任何数据库，历史记录会自动永久保存在本机。目前项目已完整打通 <strong>4 大硬件模块</strong>（<strong>米家温湿度/插座</strong>、<strong>美的电暖器</strong>、<strong>华为光猫/FTTR 路由</strong>、<strong>海康威视摄像头</strong>）——家里有哪一块就填哪一块，点测试通过即刻运转；没有的品牌点「跳过」即可。所有凭据仅存在本机，绝不上传第三方。
+    </div>
+
+    <!-- 5-Module Status Rail -->
+    <nav class="rail">
+      <a class="pill" id="pill-home" href="#card-home">
+        <span class="pill-top"><span>01</span><i class="dot"></i></span>
+        <span class="pill-title">基础与密码</span>
+      </a>
+      <a class="pill" id="pill-mihome" href="#card-mihome">
+        <span class="pill-top"><span>02</span><i class="dot"></i></span>
+        <span class="pill-title">米家账号</span>
+      </a>
+      <a class="pill" id="pill-midea" href="#card-midea">
+        <span class="pill-top"><span>03</span><i class="dot"></i></span>
+        <span class="pill-title">美的家电</span>
+      </a>
+      <a class="pill" id="pill-router" href="#card-router">
+        <span class="pill-top"><span>04</span><i class="dot"></i></span>
+        <span class="pill-title">家庭路由</span>
+      </a>
+      <a class="pill" id="pill-camera" href="#card-camera">
+        <span class="pill-top"><span>05</span><i class="dot"></i></span>
+        <span class="pill-title">海康监控</span>
+      </a>
+    </nav>
+
+    <!-- ═════════ 01 HOME & SECURITY ═════════ -->
+    <section class="card" id="card-home">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">Module 01 · Base</p>
+          <h2>基础信息与访问密码</h2>
+          <p class="card-desc">自定义你的控制台名称、楼层结构，以及可选的家庭访问密码（留空则局域网免密进入）</p>
+        </div>
+        <span class="badge" id="badge-home">待设置</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="homeName">控制台名称</label>
+          <input id="homeName" class="input" placeholder="例如：张家全屋中控 / 我的小家" value="全屋智能中控" />
+        </div>
+        <div class="field">
+          <label for="homeSubtitle">副标题（可选）</label>
+          <input id="homeSubtitle" class="input" placeholder="例如：B1 — 3F · Smart Home" />
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:14px">
+        <label>你家有哪些楼层（点击勾选）</label>
+        <div class="floor-chips" id="floorChips">
+          <span class="chip active" data-floor="地下室">地下室</span>
+          <span class="chip active" data-floor="一楼">一楼</span>
+          <span class="chip active" data-floor="二楼">二楼</span>
+          <span class="chip active" data-floor="三楼">三楼</span>
+          <span class="chip" data-floor="四楼">四楼</span>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:14px">
+        <div class="field">
+          <label for="familyPassword">家庭访问密码（可选）</label>
+          <input id="familyPassword" class="input" type="password" placeholder="留空则免密；如果准备公网访问强烈建议设置" />
+          <small id="pwHint">未设置密码（局域网直接打开）</small>
+        </div>
+        <div class="field">
+          <label for="excludeKeywords">排除房间/设备关键词（可选，逗号分隔）</label>
+          <input id="excludeKeywords" class="input" placeholder="例如：老房子,测试房间（留空则全部接入）" />
+        </div>
+      </div>
+
+      <div class="card-actions">
+        <div class="card-actions-left">
+          <button class="btn btn-primary" type="button" onclick="saveHome()">保存基础信息</button>
+          <button class="btn btn-ghost" type="button" id="btnClearPw" style="display:none" onclick="clearFamilyPassword()">取消登录密码</button>
+        </div>
+      </div>
+      <div class="result-box" id="res-home"></div>
+    </section>
+
+    <!-- ═════════ 02 MI HOME DIRECT (ZERO DOCKER / ZERO HA) ═════════ -->
+    <section class="card" id="card-mihome">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">Module 02 · Xiaomi Home (Direct · 免 Docker / 免 HA)</p>
+          <h2>米家智能设备（温湿度计 / 插座 / 蓝牙网关）</h2>
+          <p class="card-desc">直接走小米官方授权登录，无需安装 Docker、Home Assistant 或任何数据库，一次扫码即可永久自动刷新并留存历史</p>
+        </div>
+        <span class="badge" id="badge-mihome">未连接</span>
+      </div>
+
+      <div style="background:#faf8f4;border:1px solid var(--line);border-radius:12px;padding:16px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <label for="miCloudServer" style="font-size:13px;font-weight:600">账号区域</label>
+            <select id="miCloudServer" class="input" style="width:auto;min-width:150px">
+              <option value="cn" selected>中国大陆 (cn)</option>
+              <option value="sg">新加坡 (sg)</option>
+              <option value="de">欧洲 (de)</option>
+              <option value="us">美国 (us)</option>
+              <option value="ru">俄罗斯 (ru)</option>
+            </select>
+            <button class="btn btn-accent" type="button" id="btnStartMiOauth" onclick="startMiHomeOAuth()">① 打开小米官方登录页（支持扫码）</button>
+          </div>
+        </div>
+
+        <div id="miOauthStep2" style="margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)">
+          <div class="field">
+            <label for="miCallbackUrl">② 登录并点击「允许授权」后，把浏览器地址栏跳转后的网址粘贴到这里</label>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <input id="miCallbackUrl" class="input" style="flex:1;min-width:240px" placeholder="粘贴跳转后的地址，例如：http://homeassistant.local:8123/?code=XXXXXX&state=..." />
+              <button class="btn btn-primary" type="button" id="btnCompleteMiOauth" onclick="completeMiHomeOAuth()">② 完成授权并同步米家设备</button>
+            </div>
+            <small>提示：点击允许授权后，新标签页可能会显示「无法访问此网站」，这是正常的——直接复制该页面地址栏里带 <code>code=...</code> 的整行网址贴进来即可！</small>
+          </div>
+        </div>
+      </div>
+
+      <details style="margin-top:14px">
+        <summary style="cursor:pointer;font-size:13px;color:var(--muted);user-select:none">高级选项：家里已经装了 Home Assistant？点此改用 HA 地址与令牌接入</summary>
+        <div class="grid-2" style="margin-top:12px">
+          <div class="field">
+            <label for="haUrl">Home Assistant 地址</label>
+            <input id="haUrl" class="input" placeholder="http://127.0.0.1:8123" value="http://127.0.0.1:8123" />
+          </div>
+          <div class="field">
+            <label for="haToken">长期访问令牌（Long-Lived Access Token）</label>
+            <input id="haToken" class="input" type="password" placeholder="eyJhbGciOiJIUzI1NiIs..." />
+          </div>
+        </div>
+        <div style="margin-top:10px">
+          <button class="btn" type="button" id="btnTestMihome" onclick="testMiHome()">测试连接 Home Assistant 并保存</button>
+        </div>
+      </details>
+
+      <div class="card-actions">
+        <div class="card-actions-left">
+          <span style="font-size:12px;color:var(--muted)" id="miModeHint">推荐：直接使用上方小米官方登录，免装任何额外软件</span>
+        </div>
+        <button class="btn btn-ghost" type="button" onclick="skipModule('mihome')">家里没米家 · 跳过</button>
+      </div>
+      <div class="result-box" id="res-mihome"></div>
+    </section>
+
+    <!-- ═════════ 03 MIDEA DIRECT ═════════ -->
+    <section class="card" id="card-midea">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">Module 03 · Midea Direct LAN</p>
+          <h2>美的智能家电（电暖器等 · 账号直连免配插件）</h2>
+          <p class="card-desc">输入「美的美居」账号与密码，自动登录获取局域网密钥并扫描同网段美的设备，支持定时关机与档位控制</p>
+        </div>
+        <span class="badge" id="badge-midea">未连接</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="field">
+          <label for="mideaAccount">美的美居账号（手机号/邮箱）</label>
+          <input id="mideaAccount" class="input" placeholder="例如：13800138000" />
+        </div>
+        <div class="field">
+          <label for="mideaPassword">美的美居密码</label>
+          <input id="mideaPassword" class="input" type="password" placeholder="输入美的美居登录密码" />
+        </div>
+        <div class="field">
+          <label for="mideaCloud">所属云区</label>
+          <select id="mideaCloud" class="input">
+            <option value="美的美居" selected>美的美居（中国大陆）</option>
+            <option value="SmartHome">Midea SmartHome（海外）</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card-actions">
+        <div class="card-actions-left">
+          <button class="btn btn-accent" type="button" id="btnTestMidea" onclick="testMidea()">登录并扫描美的设备</button>
+        </div>
+        <button class="btn btn-ghost" type="button" onclick="skipModule('midea')">家里没美的 · 跳过</button>
+      </div>
+      <div class="result-box" id="res-midea"></div>
+    </section>
+
+    <!-- ═════════ 04 ROUTER / FTTR ═════════ -->
+    <section class="card" id="card-router">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">Module 04 · Home Network &amp; FTTR</p>
+          <h2>家庭网络与主路由 / 华为光猫</h2>
+          <p class="card-desc">输入主光猫或路由器管理地址与管理员密码，自动识别全屋主/从光猫拓扑、所有在线终端与 Wi-Fi 信号强度</p>
+        </div>
+        <span class="badge" id="badge-router">未连接</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="field">
+          <label for="routerUrl">主路由 / 光猫地址</label>
+          <input id="routerUrl" class="input" placeholder="http://192.168.1.1" />
+          <small id="detectedGwHint">正在自动探测本机网关…</small>
+        </div>
+        <div class="field">
+          <label for="routerUser">管理员用户名</label>
+          <input id="routerUser" class="input" placeholder="例如：useradmin / admin" />
+          <small>一般印在光猫背面铭牌上</small>
+        </div>
+        <div class="field">
+          <label for="routerPass">管理员密码</label>
+          <input id="routerPass" class="input" type="password" placeholder="输入路由器管理密码" />
+        </div>
+      </div>
+
+      <div class="card-actions">
+        <div class="card-actions-left">
+          <button class="btn btn-accent" type="button" id="btnTestRouter" onclick="testRouter()">测试登录并识别拓扑</button>
+        </div>
+        <button class="btn btn-ghost" type="button" onclick="skipModule('router')">暂不接光猫 · 跳过</button>
+      </div>
+      <div class="result-box" id="res-router"></div>
+    </section>
+
+    <!-- ═════════ 05 HIKVISION CAMERA ═════════ -->
+    <section class="card" id="card-camera">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">Module 05 · Hikvision Surveillance</p>
+          <h2>海康威视摄像头实时监控</h2>
+          <p class="card-desc">输入摄像头局域网 IP 和管理员密码，测试通过立即展示 1080P 实时抓拍画面</p>
+        </div>
+        <span class="badge" id="badge-camera">未连接</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="field">
+          <label for="camName">摄像头名称</label>
+          <input id="camName" class="input" value="门前监控摄像头" placeholder="例如：院子监控 / 门口" />
+        </div>
+        <div class="field">
+          <label for="camHost">摄像头局域网 IP</label>
+          <input id="camHost" class="input" placeholder="例如：192.168.1.21" />
+        </div>
+        <div class="field">
+          <label for="camChannel">视频通道号</label>
+          <input id="camChannel" class="input" type="number" value="101" />
+          <small>海康主码流默认 101，子码流 102</small>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top:14px">
+        <div class="field">
+          <label for="camUser">管理员用户名</label>
+          <input id="camUser" class="input" value="admin" />
+        </div>
+        <div class="field">
+          <label for="camPass">管理员密码</label>
+          <input id="camPass" class="input" type="password" placeholder="输入海康摄像头密码" />
+        </div>
+        <div class="field">
+          <label for="camPorts">HTTP / RTSP 端口</label>
+          <div style="display:flex;gap:8px">
+            <input id="camHttpPort" class="input" type="number" value="80" title="HTTP 端口" />
+            <input id="camRtspPort" class="input" type="number" value="554" title="RTSP 端口" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card-actions">
+        <div class="card-actions-left">
+          <button class="btn btn-accent" type="button" id="btnTestCamera" onclick="testCamera()">测试连接并实时抓拍</button>
+        </div>
+        <button class="btn btn-ghost" type="button" onclick="skipModule('camera')">家里没摄像头 · 跳过</button>
+      </div>
+      <div class="result-box" id="res-camera"></div>
+    </section>
+  </div>
+
+  <!-- Sticky Bottom Bar -->
+  <div class="launch-bar">
+    <div class="launch-inner">
+      <div class="launch-summary" id="launchSummary">已连通 <strong>0 / 4</strong> 个硬件模块 · 连通任意一项即可进入控制台</div>
+      <div style="display:flex;gap:10px">
+        <a class="btn" href="/demo">先看演示</a>
+        <button class="btn btn-primary" type="button" id="btnComplete" onclick="completeSetup()">进入我的全屋中控 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Install Instructions Modal -->
+  <div class="modal" id="installModal" onclick="if(event.target===this) closeInstallModal()">
+    <div class="modal-box">
+      <p class="eyebrow">One-Command Install</p>
+      <h2 style="margin:0 0 8px">一键安装到你自己的家</h2>
+      <p style="margin:0;font-size:13px;color:var(--muted)">在家里的 Mac / Linux（建议 24 小时开机的 Mac Mini、软路由或迷你主机）终端里粘贴下面命令，自动创建环境并弹出本向导页：</p>
+      <pre class="code-box" id="installCmdBox">git clone https://github.com/zhanghaifeng2020/open-home-hub.git
+cd open-home-hub
+./install.sh</pre>
+      <p style="margin:0;font-size:13px;color:var(--muted)">完全免 Docker、免 Home Assistant、免数据库配置；如果家里需要接入米家以外的其它品牌，也可选运行 <code>docker compose up -d</code> 配合高级模式。</p>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px">
+        <button class="btn" type="button" onclick="copyInstallCmd()">复制命令</button>
+        <button class="btn btn-primary" type="button" onclick="closeInstallModal()">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+    document.querySelectorAll("#floorChips .chip").forEach((el) => {
+      el.addEventListener("click", () => el.classList.toggle("active"));
+    });
+
+    function setBox(id, kind, html) {
+      const box = document.getElementById("res-" + id);
+      box.className = "result-box show " + kind;
+      box.innerHTML = html;
+    }
+
+    function setModuleState(id, state, badgeText) {
+      const pill = document.getElementById("pill-" + id);
+      const badge = document.getElementById("badge-" + id);
+      if (pill) {
+        pill.classList.remove("ok", "err", "skipped");
+        if (state) pill.classList.add(state);
+      }
+      if (badge) {
+        badge.className = "badge" + (state ? " " + state : "");
+        badge.textContent = badgeText;
+      }
+    }
+
+    function applyState(st) {
+      if (!st) return;
+      document.getElementById("homeName").value = st.home_name || "全屋智能中控";
+      document.getElementById("homeSubtitle").value = st.home_subtitle || "";
+      document.getElementById("excludeKeywords").value = (st.exclude_keywords || []).join(", ");
+      const floors = new Set(st.floors || []);
+      document.querySelectorAll("#floorChips .chip").forEach((el) => {
+        el.classList.toggle("active", floors.has(el.dataset.floor));
+      });
+      if (st.has_family_password) {
+        document.getElementById("pwHint").textContent = "已启用登录密码保护（留空表示保持原密码不变）";
+        document.getElementById("btnClearPw").style.display = "inline-flex";
+      } else {
+        document.getElementById("pwHint").textContent = "未设置密码（局域网直接打开）";
+        document.getElementById("btnClearPw").style.display = "none";
+      }
+      setModuleState("home", "ok", "已就绪");
+
+      const mods = st.modules || {};
+      const skipped = new Set(st.skipped_modules || []);
+
+      // MiHome
+      if (mods.mihome) {
+        document.getElementById("haUrl").value = mods.mihome.ha_url || "http://127.0.0.1:8123";
+        if (mods.mihome.cloud_server) document.getElementById("miCloudServer").value = mods.mihome.cloud_server;
+        if (mods.mihome.has_token) document.getElementById("haToken").placeholder = "已保存令牌（留空点击测试将复用已保存令牌）";
+        if (mods.mihome.direct_connected) {
+          const nick = mods.mihome.nickname ? ` · ${mods.mihome.nickname}` : "";
+          setModuleState("mihome", "ok", `已直连${nick}`);
+          document.getElementById("miModeHint").textContent = "当前模式：小米官方账号直连（免 Docker / 自动续期）";
+        } else if (mods.mihome.configured) {
+          setModuleState("mihome", "ok", "HA 已连通");
+          document.getElementById("miModeHint").textContent = "当前模式：已连接 Home Assistant";
+        } else if (skipped.has("mihome")) {
+          setModuleState("mihome", "skipped", "已跳过");
+        } else {
+          setModuleState("mihome", "", "未连接");
+        }
+      }
+
+      // Midea
+      if (mods.midea) {
+        if (mods.midea.account) document.getElementById("mideaAccount").value = mods.midea.account;
+        if (mods.midea.cloud) document.getElementById("mideaCloud").value = mods.midea.cloud;
+        if (mods.midea.has_password) document.getElementById("mideaPassword").placeholder = "已保存密码（留空点击测试将复用）";
+        if (mods.midea.configured) setModuleState("midea", "ok", `已发现 ${mods.midea.device_count} 台`);
+        else if (skipped.has("midea")) setModuleState("midea", "skipped", "已跳过");
+        else setModuleState("midea", "", "未连接");
+      }
+
+      // Router
+      const det = st.detected_network || {};
+      if (det.gateway_ip) {
+        document.getElementById("detectedGwHint").textContent = `已自动探测到本机网关：${det.router_url}（本机 IP ${det.local_ip || "--"}）`;
+      }
+      if (mods.router) {
+        document.getElementById("routerUrl").value = mods.router.router_url || det.router_url || "http://192.168.1.1";
+        if (mods.router.router_user) document.getElementById("routerUser").value = mods.router.router_user;
+        if (mods.router.has_password) document.getElementById("routerPass").placeholder = "已保存密码（留空点击测试将复用）";
+        if (mods.router.configured) setModuleState("router", "ok", `已连通 · ${mods.router.node_count} 节点`);
+        else if (skipped.has("router")) setModuleState("router", "skipped", "已跳过");
+        else setModuleState("router", "", "未连接");
+      }
+
+      // Camera
+      if (mods.camera) {
+        document.getElementById("camName").value = mods.camera.name || "门前监控摄像头";
+        if (mods.camera.http_url) document.getElementById("camHost").value = mods.camera.http_url;
+        document.getElementById("camUser").value = mods.camera.user || "admin";
+        document.getElementById("camChannel").value = mods.camera.channel || 101;
+        if (mods.camera.has_password) document.getElementById("camPass").placeholder = "已保存密码（留空点击测试将复用）";
+        if (mods.camera.configured) setModuleState("camera", "ok", "已连通");
+        else if (skipped.has("camera")) setModuleState("camera", "skipped", "已跳过");
+        else setModuleState("camera", "", "未连接");
+      }
+
+      const okCount = ["mihome", "midea", "router", "camera"].filter((k) => mods[k] && mods[k].configured).length;
+      document.getElementById("launchSummary").innerHTML =
+        okCount > 0
+          ? `已连通 <strong>${okCount} / 4</strong> 个硬件模块 · 可以立即进入控制台，其余模块随时可回来补配`
+          : `已连通 <strong>0 / 4</strong> 个硬件模块 · 请至少测试通过 1 项，或点击「先看演示」`;
+    }
+
+    async function loadState() {
+      try {
+        const r = await fetch("/api/setup/state");
+        if (r.ok) applyState(await r.json());
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function saveHome(clearPw = false) {
+      const floors = Array.from(document.querySelectorAll("#floorChips .chip.active")).map((el) => el.dataset.floor);
+      const excl = document.getElementById("excludeKeywords").value.split(/[,，]/).map((s) => s.trim()).filter(Boolean);
+      const pw = document.getElementById("familyPassword").value;
+      const r = await fetch("/api/setup/home", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          home_name: document.getElementById("homeName").value,
+          home_subtitle: document.getElementById("homeSubtitle").value,
+          floors,
+          exclude_keywords: excl,
+          family_password: clearPw ? null : pw,
+          clear_password: clearPw,
+        }),
+      });
+      const data = await r.json();
+      if (data.ok) {
+        document.getElementById("familyPassword").value = "";
+        setBox("home", "ok", "✅ " + esc(data.message));
+        applyState(data.state);
+      } else {
+        setBox("home", "err", "❌ 保存失败");
+      }
+    }
+
+    function clearFamilyPassword() { saveHome(true); }
+
+    let _miOauthDeviceId = "";
+    let _miOauthServer = "cn";
+
+    async function startMiHomeOAuth() {
+      const btn = document.getElementById("btnStartMiOauth");
+      btn.disabled = true;
+      const server = document.getElementById("miCloudServer").value || "cn";
+      try {
+        const r = await fetch("/api/setup/mihome/oauth/start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ cloud_server: server }),
+        });
+        const data = await r.json();
+        if (!data.ok || !data.auth_url) {
+          setBox("mihome", "err", "❌ 生成小米登录链接失败");
+          return;
+        }
+        _miOauthDeviceId = data.device_id;
+        _miOauthServer = data.cloud_server;
+        window.open(data.auth_url, "_blank", "noopener");
+        setModuleState("mihome", "testing", "等待扫码授权");
+        setBox(
+          "mihome",
+          "testing",
+          `已在新标签页打开小米官方登录页（若浏览器拦截弹窗，请 <a href="${esc(data.auth_url)}" target="_blank" rel="noopener" style="color:inherit;font-weight:700">点此手动打开</a>）。<br/>扫码登录并点击「允许」后，把跳转后的浏览器地址栏整行复制到上方输入框，再点「② 完成授权并同步米家设备」。`
+        );
+      } catch (e) {
+        setBox("mihome", "err", "❌ 生成登录链接异常：" + esc(e.message));
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function completeMiHomeOAuth() {
+      const btn = document.getElementById("btnCompleteMiOauth");
+      const rawUrl = document.getElementById("miCallbackUrl").value.trim();
+      if (!rawUrl) {
+        setBox("mihome", "err", "❌ 请先粘贴小米授权跳转后的网址（含 code=...）");
+        return;
+      }
+      btn.disabled = true;
+      setModuleState("mihome", "testing", "正在授权同步…");
+      setBox("mihome", "testing", "⏳ 正在换取小米官方授权并自动扫描全屋设备…");
+      try {
+        const r = await fetch("/api/setup/mihome/oauth/complete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            callback_url: rawUrl,
+            device_id: _miOauthDeviceId,
+            cloud_server: _miOauthServer || document.getElementById("miCloudServer").value || "cn",
+          }),
+        });
+        const data = await r.json();
+        if (data.ok) {
+          document.getElementById("miCallbackUrl").value = "";
+          setBox("mihome", "ok", "✅ " + esc(data.message));
+          applyState(data.state);
+        } else {
+          setModuleState("mihome", "err", "授权失败");
+          setBox("mihome", "err", "❌ " + esc(data.error || "授权失败，请重新点击①获取新链接"));
+        }
+      } catch (e) {
+        setModuleState("mihome", "err", "请求异常");
+        setBox("mihome", "err", "❌ 请求异常：" + esc(e.message));
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function testMiHome() {
+      const btn = document.getElementById("btnTestMihome");
+      btn.disabled = true;
+      setModuleState("mihome", "testing", "测试中…");
+      setBox("mihome", "testing", "⏳ 正在连接 Home Assistant 并读取实体列表…");
+      try {
+        const r = await fetch("/api/setup/test/mihome", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ha_url: document.getElementById("haUrl").value,
+            ha_token: document.getElementById("haToken").value,
+            save: true,
+          }),
+        });
+        const data = await r.json();
+        if (data.ok) {
+          setBox("mihome", "ok", "✅ " + esc(data.message));
+          applyState(data.state);
+        } else {
+          setModuleState("mihome", "err", "连接失败");
+          setBox("mihome", "err", "❌ " + esc(data.error || "连接失败，请核对地址和令牌后重试"));
+        }
+      } catch (e) {
+        setModuleState("mihome", "err", "请求异常");
+        setBox("mihome", "err", "❌ 网络请求失败：" + esc(e.message));
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function testMidea() {
+      const btn = document.getElementById("btnTestMidea");
+      btn.disabled = true;
+      setModuleState("midea", "testing", "扫描中…");
+      setBox("midea", "testing", "⏳ 正在登录美的美居云端获取密钥并扫描局域网设备（约需 3～6 秒）…");
+      try {
+        const r = await fetch("/api/setup/test/midea", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            account: document.getElementById("mideaAccount").value,
+            password: document.getElementById("mideaPassword").value,
+            cloud: document.getElementById("mideaCloud").value,
+            save: true,
+          }),
+        });
+        const data = await r.json();
+        if (data.ok) {
+          let listHtml = "";
+          if (data.devices && data.devices.length) {
+            listHtml = "<ul class='result-list'>" + data.devices.map((d) =>
+              `<li><strong>${esc(d.name)}</strong> · ${d.ip ? esc(d.ip) : "未开机/未扫描到IP"} · ${d.online ? "🟢 局域网直连已通" : "⚪ 离线"}</li>`
+            ).join("") + "</ul>";
+          }
+          setBox("midea", "ok", "✅ " + esc(data.message) + listHtml);
+          applyState(data.state);
+        } else {
+          setModuleState("midea", "err", "验证失败");
+          setBox("midea", "err", "❌ " + esc(data.error || "美的登录失败，请核对账号密码"));
+        }
+      } catch (e) {
+        setModuleState("midea", "err", "请求异常");
+        setBox("midea", "err", "❌ 请求异常：" + esc(e.message));
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function testRouter() {
+      const btn = document.getElementById("btnTestRouter");
+      btn.disabled = true;
+      setModuleState("router", "testing", "验证中…");
+      setBox("router", "testing", "⏳ 正在登录主光猫并扫描全屋 FTTR 路由拓扑…");
+      try {
+        const r = await fetch("/api/setup/test/router", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            router_url: document.getElementById("routerUrl").value,
+            router_user: document.getElementById("routerUser").value,
+            router_pass: document.getElementById("routerPass").value,
+            save: true,
+          }),
+        });
+        const data = await r.json();
+        if (data.ok) {
+          let listHtml = "";
+          if (data.nodes && data.nodes.length) {
+            listHtml = "<ul class='result-list'>" + data.nodes.map((n) =>
+              `<li><strong>${esc(n.name)}</strong> · <code>${esc(n.ip)}</code>（${esc(n.mode)}）</li>`
+            ).join("") + "</ul>";
+          }
+          setBox("router", "ok", "✅ " + esc(data.message) + listHtml);
+          applyState(data.state);
+        } else {
+          setModuleState("router", "err", "验证失败");
+          setBox("router", "err", "❌ " + esc(data.error || "路由器登录失败，请检查地址与密码"));
+        }
+      } catch (e) {
+        setModuleState("router", "err", "请求异常");
+        setBox("router", "err", "❌ 请求异常：" + esc(e.message));
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function testCamera() {
+      const btn = document.getElementById("btnTestCamera");
+      btn.disabled = true;
+      setModuleState("camera", "testing", "抓拍中…");
+      setBox("camera", "testing", "⏳ 正在连接海康摄像头并尝试抓取实时画面…");
+      try {
+        const r = await fetch("/api/setup/test/camera", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: document.getElementById("camName").value,
+            host: document.getElementById("camHost").value,
+            http_port: Number(document.getElementById("camHttpPort").value) || 80,
+            rtsp_port: Number(document.getElementById("camRtspPort").value) || 554,
+            user: document.getElementById("camUser").value,
+            password: document.getElementById("camPass").value,
+            channel: Number(document.getElementById("camChannel").value) || 101,
+            save: true,
+          }),
+        });
+        const data = await r.json();
+        if (data.ok) {
+          const imgHtml = data.preview_data_url
+            ? `<img class="cam-preview" src="${data.preview_data_url}" alt="实时抓拍预览" />`
+            : "";
+          setBox("camera", "ok", "✅ " + esc(data.message) + imgHtml);
+          applyState(data.state);
+        } else {
+          setModuleState("camera", "err", "连接失败");
+          setBox("camera", "err", "❌ " + esc(data.error || "摄像头认证失败"));
+        }
+      } catch (e) {
+        setModuleState("camera", "err", "请求异常");
+        setBox("camera", "err", "❌ 请求异常：" + esc(e.message));
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function skipModule(mod) {
+      const r = await fetch("/api/setup/skip", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ module: mod, skipped: true }),
+      });
+      if (r.ok) {
+        const data = await r.json();
+        setBox(mod, "testing", "已标记为暂不启用，以后随时可以在「接入向导」里重新开启。");
+        applyState(data.state);
+      }
+    }
+
+    async function completeSetup() {
+      const btn = document.getElementById("btnComplete");
+      btn.disabled = true;
+      try {
+        await fetch("/api/setup/complete", { method: "POST" });
+        window.location.href = "/";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function openInstallModal() { document.getElementById("installModal").classList.add("show"); }
+    function closeInstallModal() { document.getElementById("installModal").classList.remove("show"); }
+    function copyInstallCmd() {
+      navigator.clipboard?.writeText(document.getElementById("installCmdBox").textContent);
+      alert("安装命令已复制！");
+    }
+
+    loadState();
+  </script>
+</body>
+</html>
