@@ -524,7 +524,11 @@ async def api_setup_state() -> dict[str, Any]:
         return {
             **config_store.public_config_view(),
             "demo_server": True,
-            "detected_network": {"gateway_ip": "192.168.1.1", "local_ip": "192.168.1.10"},
+            "detected_network": {
+                "gateway_url": "http://192.168.1.1",
+                "gateway_ip": "192.168.1.1",
+                "local_ip": "192.168.1.10",
+            },
         }
     loop = asyncio.get_running_loop()
     net = await loop.run_in_executor(None, detect_default_gateway)
