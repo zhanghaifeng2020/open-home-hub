@@ -488,9 +488,15 @@
 cd open-home-hub
 ./install.sh</pre>
       <p style="margin:0;font-size:13px;color:var(--muted)">完全免 Docker、免 Home Assistant、免数据库配置；如果家里需要接入米家以外的其它品牌，也可选运行 <code>docker compose up -d</code> 配合高级模式。</p>
-      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px">
-        <button class="btn" type="button" onclick="copyInstallCmd()">复制命令</button>
-        <button class="btn btn-primary" type="button" onclick="closeInstallModal()">关闭</button>
+      <div style="display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap;align-items:center">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn" href="https://demo.zmxx.online/downloads/open-home-hub-guide.pdf" target="_blank" rel="noopener">📄 安装说明 PDF</a>
+          <a class="btn" href="https://demo.zmxx.online/downloads/open-home-hub-tutorial.mp4" target="_blank" rel="noopener">▶ 教程视频 MP4</a>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" type="button" onclick="copyInstallCmd()">复制命令</button>
+          <button class="btn btn-primary" type="button" onclick="closeInstallModal()">关闭</button>
+        </div>
       </div>
     </div>
   </div>

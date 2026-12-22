@@ -73,14 +73,36 @@
           <p>当前版本已支持 <b>4 大硬件模块</b>：<b>米家温湿度计/插座</b> · <b>美的电暖器</b> · <b>华为 FTTR 光猫路由</b> · <b>海康威视摄像头</b>。家里有其中任意几块即可照着装，零 Docker、零 Home Assistant，数据完全留在自己家。</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <a class="btn btn-primary" href="https://github.com/zhanghaifeng2020/open-home-hub" target="_blank" rel="noopener">GitHub 免费下载</a>
+          <button class="btn btn-primary" type="button" onclick="openDemoVideo()">▶ 观看安装教程视频</button>
+          <a class="btn" href="/downloads/open-home-hub-guide.pdf" download="Open_Home_Hub_安装说明文档.pdf" target="_blank" rel="noopener">📄 下载安装说明 PDF</a>
           <button class="btn" type="button" onclick="document.getElementById('demoInstallModal').classList.remove('hidden')">一键安装命令</button>
+          <a class="btn" href="https://github.com/zhanghaifeng2020/open-home-hub" target="_blank" rel="noopener">GitHub 源码</a>
           <a class="btn btn-ghost" href="/setup">预览配置向导</a>
         </div>
       </section>
 
+      <div id="demoVideoModal" class="hidden" onclick="if(event.target===this)closeDemoVideo()" style="position:fixed;inset:0;z-index:210;background:rgba(20,19,17,.72);display:flex;align-items:center;justify-content:center;padding:20px">
+        <div style="width:100%;max-width:960px;background:#fff;color:#1b1a17;border-radius:18px;padding:22px;box-shadow:0 28px 80px rgba(0,0,0,.35)">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap">
+            <div>
+              <p style="margin:0 0 2px;font-size:11px;font-weight:700;letter-spacing:.08em;color:#b85d3b;text-transform:uppercase">VIDEO WALKTHROUGH · 1080P</p>
+              <h2 style="margin:0;font-size:19px">Open Home Hub 下载、安装与接入完整教程（3 分 35 秒）</h2>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <a class="btn" href="/downloads/open-home-hub-tutorial.mp4" download="Open_Home_Hub_下载安装教程.mp4">下载视频 (MP4)</a>
+              <a class="btn" href="/downloads/open-home-hub-guide.pdf" download="Open_Home_Hub_安装说明文档.pdf" target="_blank" rel="noopener">下载说明文档 (PDF)</a>
+              <button class="btn btn-primary" type="button" onclick="closeDemoVideo()">关闭</button>
+            </div>
+          </div>
+          <video id="demoTutorialVideo" controls preload="metadata" playsinline poster="/downloads/open-home-hub-cover.jpg" style="width:100%;max-height:70vh;border-radius:12px;background:#171614;display:block">
+            <source src="/downloads/open-home-hub-tutorial.mp4" type="video/mp4" />
+            您的浏览器暂不支持直接播放，请点击上方「下载视频 (MP4)」观看。
+          </video>
+        </div>
+      </div>
+
       <div id="demoInstallModal" class="hidden" onclick="if(event.target===this)this.classList.add('hidden')" style="position:fixed;inset:0;z-index:200;background:rgba(27,26,23,.48);display:flex;align-items:center;justify-content:center;padding:20px">
-        <div style="width:100%;max-width:560px;background:#fff;color:#1b1a17;border-radius:18px;padding:26px;box-shadow:0 24px 64px rgba(0,0,0,.22)">
+        <div style="width:100%;max-width:580px;background:#fff;color:#1b1a17;border-radius:18px;padding:26px;box-shadow:0 24px 64px rgba(0,0,0,.22)">
           <p style="margin:0 0 4px;font-size:11px;font-weight:700;letter-spacing:.08em;color:#b85d3b;text-transform:uppercase">ONE-COMMAND INSTALL</p>
           <h2 style="margin:0 0 8px;font-size:20px">在自己家电脑一键安装 Open Home Hub</h2>
           <p style="margin:0 0 12px;font-size:13px;color:#6f6a60">不需要 Docker、不需要 Home Assistant、不需要配置数据库。打开家里的 Mac 或 Linux 终端，粘贴运行即可自动启动并弹出配置向导：</p>
@@ -88,13 +110,31 @@
 cd open-home-hub
 ./install.sh</pre>
           <p style="margin:0 0 14px;font-size:12.5px;color:#6f6a60">Windows 用户打开 PowerShell 运行 <code>.\install.ps1</code>。目前支持：<b>米家温湿度计/插座、美的电暖器、华为光猫/FTTR 路由、海康威视摄像头</b>（有哪块接哪块，没有的点跳过）。</p>
-          <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap">
-            <a class="btn" href="https://github.com/zhanghaifeng2020/open-home-hub" target="_blank" rel="noopener">打开 GitHub 仓库</a>
-            <button class="btn" type="button" onclick="navigator.clipboard?.writeText(document.getElementById('demoInstallCmd').textContent.trim()).then(()=>alert('安装命令已复制到剪贴板！'))">复制命令</button>
-            <button class="btn btn-primary" type="button" onclick="document.getElementById('demoInstallModal').classList.add('hidden')">关闭</button>
+          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <a class="btn" href="/downloads/open-home-hub-guide.pdf" download="Open_Home_Hub_安装说明文档.pdf" target="_blank" rel="noopener">📄 安装说明 PDF</a>
+              <button class="btn" type="button" onclick="document.getElementById('demoInstallModal').classList.add('hidden');openDemoVideo()">▶ 教程视频</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <a class="btn" href="https://github.com/zhanghaifeng2020/open-home-hub" target="_blank" rel="noopener">GitHub</a>
+              <button class="btn" type="button" onclick="navigator.clipboard?.writeText(document.getElementById('demoInstallCmd').textContent.trim()).then(()=>alert('安装命令已复制到剪贴板！'))">复制命令</button>
+              <button class="btn btn-primary" type="button" onclick="document.getElementById('demoInstallModal').classList.add('hidden')">关闭</button>
+            </div>
           </div>
         </div>
       </div>
+      <script>
+        function openDemoVideo() {
+          const m = document.getElementById("demoVideoModal");
+          if (m) m.classList.remove("hidden");
+        }
+        function closeDemoVideo() {
+          const m = document.getElementById("demoVideoModal");
+          const v = document.getElementById("demoTutorialVideo");
+          if (v) { try { v.pause(); } catch {} }
+          if (m) m.classList.add("hidden");
+        }
+      </script>
 
       <section id="setupBanner" class="banner hidden">
         <div>
